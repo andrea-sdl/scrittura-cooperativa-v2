@@ -521,11 +521,13 @@ a:hover { text-decoration-thickness: 2px; }
     box-shadow: none;
     background-image: none;
   }
-  .running-head { font-size: 0.98rem; gap: 0.6rem; }
+  .running-head { font-size: 0.98rem; gap: 0.6rem; justify-content: space-between; }
   .rh-book { overflow: hidden; text-overflow: ellipsis; }
+  .rh-section { display: none; }
   .title-page { padding-top: 3rem; }
   .opener { margin-top: 2.5rem; }
-  .text { line-height: 1.66; }
+  /* A narrow column can't justify without gaping holes between words. */
+  .text { line-height: 1.66; text-align: left; }
   .page-turn { grid-template-columns: 1fr 1fr; }
   .pt-toc { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
   .site-foot { padding-top: 1rem; border-top: 1px solid var(--rule); }

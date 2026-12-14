@@ -97,6 +97,52 @@
     }
   }
 
+  // Trailing line breaks make the last line of a story justify edge to edge.
+  function trimTrailing(el) {
+    var node = el.lastChild;
+    while (node) {
+      var prev = node.previousSibling;
+      if (isBlank(node)) {
+        el.removeChild(node);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "SPAN" && !node.querySelector("img")) {
+        trimTrailing(node);
+        return;
+      } else {
+        return;
+      }
+      node = prev;
+    }
+  }
+
+  // Typewriter quotes from the 2008 posts become book quotes: "…" → “…”,
+  // it's → it’s, <<…>> → «…». Only text nodes change; markup stays as it is.
+  function smartQuotes(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    var prev = "\n";
+    var opensAfter = /[\s(\[«“‘—–\-\n]/;
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.tagName === "BR") prev = "\n";
+        continue;
+      }
+      var src = node.nodeValue.replace(/<</g, "«").replace(/>>/g, "»");
+      if (!/["']/.test(src) && src === node.nodeValue) {
+        if (src) prev = src.charAt(src.length - 1);
+        continue;
+      }
+      var out = "";
+      for (var i = 0; i < src.length; i++) {
+        var c = src.charAt(i);
+        if (c === '"') c = opensAfter.test(prev) ? "“" : "”";
+        else if (c === "'") c = opensAfter.test(prev) ? "‘" : "’";
+        out += c;
+        prev = c;
+      }
+      node.nodeValue = out;
+    }
+  }
+
   function addDropCap(text) {
     var walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
@@ -196,9 +242,11 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     setupReader();
+    document.querySelectorAll(".text, .opener-title, .toc-title, .pt-title").forEach(smartQuotes);
     var text = document.querySelector(".story-page .text");
     if (text) {
       trimLeading(text);
+      trimTrailing(text);
       addDropCap(text);
     }
     setupProgress();
