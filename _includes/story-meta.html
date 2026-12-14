@@ -1,0 +1,23 @@
+{%- comment -%}
+  Splits a story title such as "Capitolo 1 - Racconto 3 - Aurora boreale"
+  into sm_chapter_name, sm_roman and sm_name. Assigns stay available to the
+  calling template.
+{%- endcomment -%}
+{%- assign sm_parts = include.title | replace: ': ', ' - ' | split: ' - ' -%}
+{%- assign sm_romani = "I,II,III,IV,V,VI,VII,VIII,IX,X,XI,XII,XIII,XIV,XV" | split: "," -%}
+{%- if sm_parts.size >= 3 -%}
+  {%- assign sm_chapter = sm_parts[0] | strip -%}
+  {%- assign sm_num = sm_parts[1] | remove: "Racconto" | strip | plus: 0 -%}
+  {%- assign sm_idx = sm_num | minus: 1 -%}
+  {%- assign sm_roman = sm_romani[sm_idx] -%}
+  {%- assign sm_name = sm_parts[2] | strip -%}
+  {%- case sm_chapter -%}
+    {%- when "Capitolo 1" -%}{%- assign sm_chapter_name = "Capitolo primo" -%}
+    {%- when "Capitolo 2" -%}{%- assign sm_chapter_name = "Capitolo secondo" -%}
+    {%- else -%}{%- assign sm_chapter_name = sm_chapter -%}
+  {%- endcase -%}
+{%- else -%}
+  {%- assign sm_chapter_name = "Introduzione" -%}
+  {%- assign sm_roman = "" -%}
+  {%- assign sm_name = sm_parts.last | strip -%}
+{%- endif -%}

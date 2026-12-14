@@ -1,16 +1,24 @@
-<section class="paging">
+<nav class="page-turn" aria-label="Racconti">
   {% if page.previous %}
-    <div class="left">
-      <a href="{{ page.previous.url }}">
-        ‹
-      </a>
-    </div>
+    {% include story-meta.html title=page.previous.title %}
+    <a class="pt-prev" rel="prev" href="{{ page.previous.url }}">
+      <span class="pt-label">&lsaquo; Precedente</span>
+      <span class="pt-title">{% if sm_roman != "" %}{{ sm_roman }}. {% endif %}{{ sm_name }}</span>
+    </a>
+  {% else %}
+    <span class="pt-prev"></span>
   {% endif %}
+  <a class="pt-toc" href="/#indice">Indice</a>
   {% if page.next %}
-    <div class="right">
-      <a href="{{page.next.url}}">
-        ›
-      </a>
-    </div>
+    {% include story-meta.html title=page.next.title %}
+    <a class="pt-next" rel="next" href="{{ page.next.url }}">
+      <span class="pt-label">Successivo &rsaquo;</span>
+      <span class="pt-title">{% if sm_roman != "" %}{{ sm_roman }}. {% endif %}{{ sm_name }}</span>
+    </a>
+  {% else %}
+    <span class="pt-next">
+      <span class="pt-label">Fine</span>
+      <span class="pt-title">Grazie per aver letto</span>
+    </span>
   {% endif %}
-</section>
+</nav>

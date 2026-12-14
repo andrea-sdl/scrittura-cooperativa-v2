@@ -1,12 +1,38 @@
 ---
 layout: index
 ---
+{% assign ordered = site.posts | reverse %}
+<section class="title-page">
+  <p class="ornament" aria-hidden="true">&#10086;</p>
+  <h1 class="book-title">Scrittura Cooperativa <span>V2</span></h1>
+  <p class="epigraph">{{ site.description | capitalize }}</p>
+  <p class="authors">{{ site.signoff }}</p>
+  <p class="years">2008 &ndash; 2011</p>
+  <p class="actions">
+    <a class="btn" href="{{ ordered.first.url }}">Inizia a leggere</a>
+    <a class="btn btn-quiet" id="resume" href="{{ ordered.first.url }}" hidden>Riprendi da <em></em></a>
+  </p>
+</section>
 
-<ul class="posts">
-  {% for post in site.posts %}
-  <li>
-    <small class="datetime muted" data-time="{{ post.date }}">{{ post.date | date_to_string }} </small>
-    <a href="{{ post.url }}">{{ post.title }}</a>
-  </li>
+<nav class="toc" aria-labelledby="indice">
+  <h2 id="indice">Indice</h2>
+  {% assign current = "" %}
+  {% for post in ordered %}
+    {% include story-meta.html title=post.title %}
+    {% if sm_chapter_name != current %}
+      {% unless forloop.first %}</ol>{% endunless %}
+      {% if sm_chapter_name != "Introduzione" %}<h3>{{ sm_chapter_name }}</h3>{% endif %}
+      <ol class="toc-list">
+      {% assign current = sm_chapter_name %}
+    {% endif %}
+      <li>
+        <a href="{{ post.url }}">
+          <span class="toc-num">{% if sm_roman == "" %}&middot;{% else %}{{ sm_roman }}{% endif %}</span>
+          <span class="toc-title">{% if sm_chapter_name == "Introduzione" %}Introduzione: {% endif %}{{ sm_name }}</span>
+          <span class="toc-leader" aria-hidden="true"></span>
+          <span class="toc-page">{{ forloop.index }}</span>
+        </a>
+      </li>
+    {% if forloop.last %}</ol>{% endif %}
   {% endfor %}
-</ul>
+</nav>
